@@ -305,12 +305,12 @@
     },
     {
         "key": "ctrl+alt+right",
-        "command": "workbench.action.increaseViewWidth",
+        "command": "workbench.action.decreaseViewSize",
         "when": "neovim.mode == 'normal'"
     },
     {
         "key": "ctrl+alt+left",
-        "command": "workbench.action.decreaseViewWidth",
+        "command": "workbench.action.increaseViewSize",
         "when": "neovim.mode == 'normal'"
     },
     // Use "Ctrl+Shift+r" to quickly restart the Neovim extension when it hangs
