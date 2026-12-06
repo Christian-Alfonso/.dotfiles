@@ -56,7 +56,9 @@ function Wait-TemporaryUserTask {
     param(
         [Parameter(Mandatory)]
         [string] $TaskName,
-        [int] $TimeoutSeconds = 900
+        [int] $TimeoutSeconds = 900,
+        [Parameter(Mandatory)]
+        [datetime] $EarliestRunTime
     )
 
     $Deadline = (Get-Date).AddSeconds($TimeoutSeconds)
@@ -74,7 +76,11 @@ function Wait-TemporaryUserTask {
             continue
         }
 
-        if ($Task.State -eq "Ready") {
+        $LastRunTime = $TaskResult.LastRunTime
+        $HasThisRun = $null -ne $LastRunTime -and
+            $LastRunTime -ge $EarliestRunTime
+
+        if ($Task.State -eq "Ready" -and $HasThisRun) {
             return $TaskResult.LastTaskResult
         }
     } while ((Get-Date) -lt $Deadline)
@@ -96,6 +102,8 @@ function Invoke-TemporaryUserTask {
 
     $LoggedOnUser = Get-LoggedOnDesktopUser
 
+    $EarliestRunTime = Get-Date
+
     try {
         Register-TemporaryUserTask `
             -TaskName $TaskName `
@@ -106,7 +114,8 @@ function Invoke-TemporaryUserTask {
 
         return Wait-TemporaryUserTask `
             -TaskName $TaskName `
-            -TimeoutSeconds $TimeoutSeconds
+            -TimeoutSeconds $TimeoutSeconds `
+            -EarliestRunTime $EarliestRunTime
     }
     finally {
         if (Get-ScheduledTask -TaskName $TaskName -ErrorAction SilentlyContinue) {
